@@ -130,7 +130,8 @@ def report(out):
     if not verify(out):
         raise ValueError("artifact integrity check failed")
     manifest=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
-    rows=list(csv.DictReader((out/"summary.csv").open(encoding="utf-8")))
+    with (out/"summary.csv").open(encoding="utf-8",newline="") as f:
+        rows=list(csv.DictReader(f))
     lines=["# CommerceGuard-AI experiment","",
            f"Synthetic records: {manifest['records']}; real model calls: {manifest['llm_calls']}.",
            "These results are conditional on synthetic benchmark assumptions, not human or market evidence.","",

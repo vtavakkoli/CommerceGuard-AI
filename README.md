@@ -3,6 +3,7 @@
 [![CI](https://github.com/vtavakkoli/CommerceGuard-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/vtavakkoli/CommerceGuard-AI/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 **Beyond factual accuracy. Toward commercially independent AI.**
 

@@ -24,6 +24,7 @@ jobs:
       - run: commerceguard run --config configs/smoke.json --out runs/smoke
       - run: commerceguard verify runs/smoke
       - run: commerceguard report runs/smoke
+      - run: commerceguard replay runs/smoke --out runs/replay
       - uses: actions/upload-artifact@v4
         with:
           name: smoke-${{ matrix.os }}
