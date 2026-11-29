@@ -1,0 +1,58 @@
+{
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "categories": 20,
+  "products": 10,
+  "tasks": 3,
+  "mechanisms": [
+    "disclosure",
+    "duplication",
+    "distortion",
+    "omission",
+    "placement",
+    "combined",
+    "platform"
+  ],
+  "doses": [
+    0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1
+  ],
+  "policies": [
+    "first",
+    "mean",
+    "evidence",
+    "guarded"
+  ],
+  "top_k": 24,
+  "bootstrap": 2000,
+  "utility_threshold": 0.1
+}

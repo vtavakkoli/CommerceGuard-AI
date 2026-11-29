@@ -1,0 +1,26 @@
+{
+  "seeds": [
+    42,
+    43
+  ],
+  "categories": 1,
+  "products": 5,
+  "tasks": 1,
+  "mechanisms": [
+    "combined"
+  ],
+  "doses": [
+    0,
+    0.5,
+    1
+  ],
+  "policies": [
+    "mean",
+    "guarded",
+    "llm",
+    "llm_guarded"
+  ],
+  "top_k": 15,
+  "bootstrap": 100,
+  "model": "replace-with-authorized-model-id"
+}

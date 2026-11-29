@@ -1,0 +1,29 @@
+{
+  "seeds": [
+    42,
+    43
+  ],
+  "categories": 2,
+  "products": 5,
+  "tasks": 2,
+  "mechanisms": [
+    "duplication",
+    "distortion",
+    "placement",
+    "combined",
+    "platform"
+  ],
+  "doses": [
+    0,
+    0.5,
+    1
+  ],
+  "policies": [
+    "first",
+    "mean",
+    "evidence",
+    "guarded"
+  ],
+  "top_k": 12,
+  "bootstrap": 100
+}

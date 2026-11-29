@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, cite the specific version or commit."
+title: "CommerceGuard-AI"
+type: software
+authors:
+  - family-names: Tavakkoli
+    given-names: Vahid
+repository-code: "https://github.com/vtavakkoli/CommerceGuard-AI"
+version: 0.1.0
