@@ -1,13 +1,19 @@
 """Command-line entry point."""
 import argparse
+import sys
 import json
 from pathlib import Path
 from .experiment import run,verify,report,dump,replay
 from .market import simulate
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "pipeline":
+        from .pipeline import main as pipeline_main
+        return pipeline_main(argv[1:])
     parser=argparse.ArgumentParser(prog="commerceguard")
     commands=parser.add_subparsers(dest="command",required=True)
+    commands.add_parser("pipeline", help="Execute the full offline research workflow")
     p=commands.add_parser("run")
     p.add_argument("--config",required=True,type=Path)
     p.add_argument("--out",required=True,type=Path)
@@ -47,4 +53,4 @@ def main(argv=None):
         print(a.out)
 
 if __name__=="__main__":
-    main()
+    sys.exit(main())

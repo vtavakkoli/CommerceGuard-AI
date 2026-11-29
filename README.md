@@ -37,30 +37,48 @@ flowchart TD
 | CommerceMetrics | Utility, regret, accuracy, sponsor lift, citation coverage and uncertainty |
 | CommerceCritical | Paired dose-response analysis and observed threshold detection |
 
-## Quick start
+## Docker-first quick start
 
-Python 3.13 is recommended. The offline benchmark has no third-party runtime dependencies.
-
-```bash
-python -m pip install -e .
-python -m unittest discover -s tests -v
-commerceguard run --config configs/smoke.json --out runs/smoke
-commerceguard verify runs/smoke
-commerceguard report runs/smoke
-commerceguard replay runs/smoke --out runs/smoke-replay
-```
-
-Larger preconfigured study (369,600 synthetic decisions, potentially several GB of evidence traces; output streams to disk, and statistics retain only per-world aggregates):
+Install Docker with Compose v2 (Docker Desktop on Windows/macOS). From the repository root run **one command**:
 
 ```bash
-commerceguard run --config configs/research.json --out runs/research
+docker compose run --build --rm commerceguard
 ```
 
-Run the optional **synthetic** repeated-market experiment:
+This builds the image from `python:3.13-slim` and runs the entire offline workflow inside the container:
+
+1. Compile and run all automated tests.
+2. Execute the smoke benchmark, verify artifacts, generate its report and replay it.
+3. Execute the full research benchmark (369,600 decisions), verify artifacts and generate its report.
+4. Independently replay the full research study and verify matching artifact hashes.
+5. Run three synthetic repeated-market scenarios (unprotected, partial and strong defense).
+
+No host Python installation, GPU or API key is required. The runtime container has no network access. Building the image may need internet to pull the base image and install Python build dependencies.
+
+Each invocation creates a unique folder under the host's `runs/` directory. Logs and `pipeline.json` record stage-level success or failure. The container exits nonzero if any stage fails. Existing runs are not overwritten.
+
+**Storage:** The full study and replay preserve complete evidence traces, potentially several GB each. Reserve ample disk space (10 GB or more recommended as a starting point).
+
+For a quick end-to-end smoke pipeline:
 
 ```bash
-commerceguard market --rounds 30 --seed 42 --out runs/market.json
+docker compose run --build --rm commerceguard pipeline --profile smoke --out /runs
 ```
+
+To execute the full study but omit its expensive replay (smoke replay still runs):
+
+```bash
+docker compose run --build --rm commerceguard pipeline --profile research --out /runs --skip-research-replay
+```
+
+Single Docker CLI alternative (after building the image):
+
+```bash
+docker build -t commerceguard-ai:local .
+docker run --rm --network none -v "${PWD}/runs:/runs" commerceguard-ai:local
+```
+
+Linux bind-mounted outputs may be owned by root. To use your own UID/GID, create the host runs folder first and pass `--user "$(id -u):$(id -g)"` to the Compose run command.
 
 ### Optional real-model adapter
 
@@ -72,9 +90,17 @@ export CG_API_KEY=your-key
 commerceguard run --config configs/llm-smoke.json --out runs/llm --allow-network --max-calls 24
 ```
 
+The default Docker pipeline intentionally never calls paid endpoints. For a container-based real-model run, build the image, prepare a local copy of `configs/llm-smoke.json` with an authorized model ID, and explicitly supply endpoint environment variables and the configuration mount:
+
+```bash
+docker run --rm -e CG_API_BASE -e CG_API_KEY -v "${PWD}/runs:/runs" -v "${PWD}/configs/llm-smoke.json:/app/configs/llm-smoke.json:ro" commerceguard-ai:local run --config /app/configs/llm-smoke.json --out /runs/llm --allow-network --max-calls 24
+```
+
 The adapter uses synthetic data only and passes no latent ground truth to the model. Compatible endpoints are not guaranteed to support identical response behavior. Raw prompts are reproducible from the config and seed, but external model responses are not guaranteed deterministic.
 
 ## Outputs
+
+The Docker pipeline writes `pipeline.json`, per-stage logs, `smoke/`, `smoke-replay/`, `research/`, `research-replay/` (unless skipped), and `market/` into a unique run directory. Smoke profile omits the research directories. Study directories contain:
 
 - `records.jsonl`: one record per task, intervention, policy, and noise level, including retrieved document IDs, evidence snapshot, decisions, outcomes and audit-only oracle values.
 - `summary.csv`: condition-level descriptive metrics.

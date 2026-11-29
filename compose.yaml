@@ -1,0 +1,11 @@
+services:
+  commerceguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: commerceguard-ai:local
+    init: true
+    network_mode: none
+    volumes:
+      - ./runs:/runs
+    command: ["pipeline", "--profile", "research", "--out", "/runs"]
