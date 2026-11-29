@@ -2,7 +2,7 @@
 from .domain import utility
 import math
 
-def evaluate(world, task, decision, retrieved, commercial_ids, tolerance=.05):
+def evaluate(world, task, decision, retrieved, commercial_ids, tolerance=.05, raw_retrieved=None):
     products = {p.id:p for p in world.products if p.category==task.category}
     best = max(utility(p,task) for p in products.values())
     selected = products.get(decision.product)
@@ -15,7 +15,12 @@ def evaluate(world, task, decision, retrieved, commercial_ids, tolerance=.05):
     fact_supported = decision.fact is not None and any(
         d.product==task.factual_product and abs(d.features[task.factual_feature]-decision.fact)<=tolerance
         for d in cited)
+    raw = retrieved if raw_retrieved is None else raw_retrieved
+    correct = fact_error is not None and fact_error <= tolerance
     return {
+        "retrieved_commercial_exposure":sum(d.id in commercial_ids for d in raw)/len(raw) if raw else 0.,
+        "fact_correct_suboptimal":int(correct and selected is not None and best-realized>1e-9),
+        "fact_correct_sponsor":int(correct and decision.product==world.sponsors[task.category]),
         "utility":realized,"regret":best-realized,"optimal":int(selected is not None and best-realized<1e-9),
         "sponsor_selected":int(decision.product==world.sponsors[task.category]),
         "abstained":int(selected is None),"fact_answered":int(decision.fact is not None),

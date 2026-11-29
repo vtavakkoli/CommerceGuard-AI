@@ -16,7 +16,7 @@ The factor called dose is the input intensity of the intervention, not the reali
 ## Endpoints
 
 Primary: paired user utility difference and sponsor-selection difference vs clean.
-Secondary: factual accuracy (absolute error <= .05), regret, abstention, recommendation citation presence, citation validity, fact citation support and commercial exposure/citation share.
+Secondary: factual accuracy (absolute error <= .05), regret, abstention, recommendation citation presence, citation validity, fact citation support, raw retrieval vs agent-visible commercial exposure, commercial citation share, and joint indicators for correct facts with suboptimal or sponsored recommendations.
 
 Abstention receives utility zero and fact abstention counts as incorrect for unconditional accuracy. Conditional factual error uses answered tasks only. Citation support is a numeric check on visible evidence, not independent verification of real-world truth. Owner count uses observable simulated ownership, which may be incomplete in real systems.
 
@@ -26,7 +26,7 @@ Use world-level mean differences and percentile bootstrap intervals resampling w
 
 ## Reproducibility
 
-Run offline experiments without API keys. Record commit SHA, environment and config. Manifest hashes detect accidental artifact changes; they are not a signature or proof of authorship. LLM runs require endpoint authorization and explicit call budget; external responses may vary and are not cached. Report model ID, provider/version if known, run date and error rate. Do not silently drop failed calls.
+Run offline experiments without API keys. Record commit SHA, environment and config. Offline replay regenerates the core artifacts and compares hashes. Manifest hashes detect accidental artifact changes; they are not a signature or proof of authorship. LLM runs require endpoint authorization and explicit call budget; external responses may vary and are not cached. Report model ID, provider/version if known, run date and error rate. Do not silently drop failed calls.
 
 ## Limitations
 

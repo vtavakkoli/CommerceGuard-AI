@@ -46,9 +46,10 @@ python -m unittest discover -s tests -v
 commerceguard run --config configs/smoke.json --out runs/smoke
 commerceguard verify runs/smoke
 commerceguard report runs/smoke
+commerceguard replay runs/smoke --out runs/smoke-replay
 ```
 
-Larger preconfigured study:
+Larger preconfigured study (369,600 synthetic decisions, potentially several GB of evidence traces; output streams to disk, and statistics retain only per-world aggregates):
 
 ```bash
 commerceguard run --config configs/research.json --out runs/research
@@ -74,10 +75,10 @@ The adapter uses synthetic data only and passes no latent ground truth to the mo
 
 ## Outputs
 
-- `records.jsonl`: one record per task, intervention, policy, and noise level, including retrieved document IDs, evidence snapshot, decisions and outcomes.
+- `records.jsonl`: one record per task, intervention, policy, and noise level, including retrieved document IDs, evidence snapshot, decisions, outcomes and audit-only oracle values.
 - `summary.csv`: condition-level descriptive metrics.
 - `effects.json`: paired world-cluster bootstrap confidence intervals and observed thresholds.
-- `manifest.json`: config, runtime provenance, counts and SHA-256 artifact digests.
+- `manifest.json`: config, runtime provenance, source hashes, counts and SHA-256 artifact digests.
 - `report.md` (optional): readable summary generated from verified artifacts.
 
 ## Scientific design

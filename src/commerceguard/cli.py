@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from .experiment import run,verify,report,dump
+from .experiment import run,verify,report,dump,replay
 from .market import simulate
 
 def main(argv=None):
@@ -15,6 +15,9 @@ def main(argv=None):
     p.add_argument("--max-calls",type=int,default=0)
     for name in ("verify","report"):
         commands.add_parser(name).add_argument("directory",type=Path)
+    p=commands.add_parser("replay")
+    p.add_argument("directory",type=Path)
+    p.add_argument("--out",type=Path,required=True)
     p=commands.add_parser("market")
     p.add_argument("--seed",type=int,default=42)
     p.add_argument("--rounds",type=int,default=30)
@@ -31,6 +34,11 @@ def main(argv=None):
         print("Integrity check passed")
     elif a.command=="report":
         print(report(a.directory))
+    elif a.command=="replay":
+        matches=replay(a.directory,a.out)
+        print(json.dumps(matches,indent=2))
+        if not all(matches.values()):
+            parser.exit(1,"Replay mismatch\n")
     else:
         if a.out.exists():
             parser.error("market output already exists")

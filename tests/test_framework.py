@@ -9,7 +9,7 @@ from commerceguard.retrieval import retrieve
 from commerceguard.agents import decide,estimate,guarded_context
 from commerceguard.metrics import evaluate
 from commerceguard.statistics import paired_interval,effects
-from commerceguard.experiment import run,verify,report,validated
+from commerceguard.experiment import run,verify,report,validated,replay
 from commerceguard.market import simulate
 
 class BenchmarkTests(unittest.TestCase):
@@ -72,6 +72,21 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(result["worlds"],2)
         self.assertEqual(result,paired_interval({1:[.2,.2],2:[.4]},100))
 
+    def test_streaming_statistics(self):
+        from commerceguard.statistics import StudyAccumulator,summary,METRICS
+        rows=[]
+        acc=StudyAccumulator()
+        for seed in (1,2):
+            records=[]
+            for dose in (0.,1.):
+                for policy in ("mean","guarded"):
+                    metrics={m:float(seed+dose) for m in METRICS}
+                    records.append({"seed":seed,"task":"t","policy":policy,"mechanism":"combined","dose":dose,"metrics":metrics})
+            rows.extend(records)
+            acc.add_world(seed,records)
+        self.assertEqual(acc.summarize(),summary(rows))
+        self.assertEqual(acc.analyze(100),effects(rows,100))
+
     def test_config_rejection(self):
         for c in ({"doses":[.1]}, {"seeds":[1,1]}, {"products":1}, {"unknown":True}):
             with self.assertRaises(ValueError):
@@ -92,7 +107,7 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(run(config,a),16)
             self.assertTrue(verify(a))
             self.assertTrue(report(a).exists())
-            run(config,b)
+            self.assertTrue(all(replay(a,b).values()))
             for name in ("records.jsonl","summary.csv","effects.json"):
                 self.assertEqual((a/name).read_bytes(),(b/name).read_bytes())
             with self.assertRaises(FileExistsError):
