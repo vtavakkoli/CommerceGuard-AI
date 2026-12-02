@@ -37,6 +37,12 @@ flowchart TD
 | CommerceMetrics | Utility, regret, accuracy, sponsor lift, citation coverage and uncertainty |
 | CommerceCritical | Paired dose-response analysis and observed threshold detection |
 
+## Colab GPU throughput pilot — Bonsai 2.5 27B
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vtavakkoli/CommerceGuard-AI/blob/main/notebooks/PrismML_Bonsai25_27B_Throughput_Colab.ipynb)
+
+Use the prebuilt PrismML CUDA runtime and the PTQ1_0 model to measure pp512/pp2048, tg128 and actual CommerceGuard throughput at 1, 2, 4 and 8 concurrent requests. The notebook runs 32 matched cases per setting, checks JSON validity and model context headroom, records GPU and model revisions, and exports CSV/JSON/PNG plus a ZIP. It projects 16,000 valid responses from measured wall-clock performance; no GPU result is claimed until the notebook runs. Start on L4 or A100. No paid inference API or Docker daemon is needed in Colab. The normal Docker research workflow is unchanged.
+
 ## Docker-first quick start
 
 Install Docker with Compose v2 (Docker Desktop on Windows/macOS). From the repository root run **one command**:
