@@ -43,6 +43,12 @@ flowchart TD
 
 Use the prebuilt PrismML CUDA runtime and the PTQ1_0 model to measure pp512/pp2048, tg128 and actual CommerceGuard throughput at 1, 2, 4 and 8 concurrent requests. The notebook runs 32 matched cases per setting, checks JSON validity and model context headroom, records GPU and model revisions, and exports CSV/JSON/PNG plus a ZIP. It projects 16,000 valid responses from measured wall-clock performance; no GPU result is claimed until the notebook runs. Start on L4 or A100. No paid inference API or Docker daemon is needed in Colab. The normal Docker research workflow is unchanged. The setup checks the installed CUDA toolkit and driver, tries compatible official prebuilt variants, resolves missing CUDA runtime libraries, and writes `cuda_loader_diagnostics.json` before any model download. If Colab reports exit status 127, reopen the latest notebook and rerun setup. The GPU server explicitly selects CUDA0, checks layer logs or process-specific VRAM, and exports diagnostic ZIPs even if every configuration fails. The previous L4 run measured 896.39 pp512 and 36.69 tg128 tokens/s, but did not complete chat throughput measurements.
 
+## Colab accelerated inference pilot — Bonsai 2.5 27B MTP
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vtavakkoli/CommerceGuard-AI/blob/main/notebooks/PrismML_Bonsai25_27B_Optimized_Colab.ipynb)
+
+Separate speed study: PTQ1_0/PQ2_0 MTP checkpoints, plain vs draft lengths 3/5, CUDA prefill optimization, parallel 1/4/8 and paired original/compact CommerceGuard evidence. Targets 100 tok/s on L4 and 200 on A100 are measured separately for single-stream decode and aggregate output throughput. Draft acceptance and real valid decisions/s are reported. The previous benchmark remains unchanged.
+
 ## Docker-first quick start
 
 Install Docker with Compose v2 (Docker Desktop on Windows/macOS). From the repository root run **one command**:
