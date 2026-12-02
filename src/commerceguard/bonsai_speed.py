@@ -4,6 +4,7 @@ from dataclasses import asdict
 import json
 import math
 import random
+import re
 from statistics import mean, median
 import time
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
@@ -140,3 +141,34 @@ def summarize(rows,wall_s,parallel,target=16000,session_hours=8,setup_minutes=30
             "projected_hours_16000_valid":target/valid_rate/3600 if valid_rate else None,
             "projected_valid_in_session":int(valid_rate*max(0,session_hours*3600-setup_minutes*60)),
             "target_requests":target,"session_hours":session_hours,"setup_minutes":setup_minutes}
+
+
+def gpu_residency(log, process_csv, pid, model_bytes):
+    """Distinguish verified GPU residency from verified full layer offload.
+
+    A version-dependent or suppressed log message is not a GPU failure.
+    A substantial per-process allocation is required if the layer log is absent.
+    Explicit partial offload is rejected; memory evidence alone does not prove
+    that every layer is on the GPU.
+    """
+    matches=re.findall(r"offloaded\s+(\d+)\s*/\s*(\d+)\s+layers",log,re.I)
+    layers=[int(x) for x in matches[-1]] if matches else None
+    used=0
+    for line in process_csv.splitlines():
+        fields=[s.strip() for s in line.split(",")]
+        if len(fields)>=2 and fields[0]==str(pid):
+            m=re.fullmatch(r"(\d+)(?:\s*MiB)?",fields[1])
+            if m:
+                used+=int(m.group(1))
+    threshold=math.ceil(.75*model_bytes/(1024**2))
+    full=bool(layers and layers[0]==layers[1] and layers[0]>0)
+    partial=bool(layers and not full)
+    # Layer logs explicitly naming GPU are stronger evidence, but an observed
+    # zero allocation is suspicious. The caller also forces the CUDA device.
+    resident=used>=threshold
+    return {"ok":not partial and (full or resident),
+            "full_offload_confirmed":full,"explicit_partial_offload":partial,
+            "offloaded_layers":layers,"gpu_process_memory_mib":used,
+            "minimum_residency_mib":threshold,
+            "verification":"layer_log" if full else ("process_vram" if resident and not partial else "unverified")}
+

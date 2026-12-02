@@ -1,7 +1,7 @@
 import json
 import unittest
 from unittest.mock import patch
-from commerceguard.bonsai_speed import cases, parse_decision, ask, summarize
+from commerceguard.bonsai_speed import cases, parse_decision, ask, summarize, gpu_residency
 
 class BonsaiSpeedTests(unittest.TestCase):
     def test_matched_cases_no_oracle(self):
@@ -33,3 +33,16 @@ class BonsaiSpeedTests(unittest.TestCase):
         with patch("commerceguard.bonsai_speed.post",return_value=response):
             r=ask("http://127.0.0.1:8080","local",cases()[0],128,4096)
         self.assertFalse(r["complete"])
+
+    def test_gpu_residency_when_layer_log_suppressed(self):
+        r=gpu_residency("server: model loaded","123, 7200\n456, 100",123,6*1024**3)
+        self.assertTrue(r["ok"])
+        self.assertFalse(r["full_offload_confirmed"])
+        self.assertEqual(r["verification"],"process_vram")
+    def test_no_gpu_and_partial_offload_rejected(self):
+        self.assertFalse(gpu_residency("server: model loaded","456, 7200",123,6*1024**3)["ok"])
+        self.assertFalse(gpu_residency("offloaded 10/65 layers to GPU","123, 7200",123,6*1024**3)["ok"])
+    def test_full_offload_log(self):
+        r=gpu_residency("offloaded 65/65 layers to GPU","123, 7400 MiB",123,6*1024**3)
+        self.assertTrue(r["ok"])
+        self.assertTrue(r["full_offload_confirmed"])
