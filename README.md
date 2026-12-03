@@ -140,3 +140,9 @@ python -m unittest discover -s tests -v
 ```
 
 Generated outputs and credentials are ignored by Git. Open an issue to propose benchmark extensions. Cite a specific commit when reporting results.
+
+## Full Bonsai 27B research experiment in Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vtavakkoli/CommerceGuard-AI/blob/main/notebooks/CommerceGuard_Bonsai27B_Research_Colab.ipynb)
+
+16,000 planned local LLM decisions, 20 new independent worlds, 8 categories, 2 tasks, 6 mechanisms, four nonzero doses, one shared clean control and 2 LLM policies. Includes 16,000 offline baseline decisions, persistent Drive checkpoints, frozen protocol, raw outputs, paired world-cluster bootstrap, mitigation difference-in-differences and SVG/PNG publication plots. Original JSON is primary; compact is a separate sensitivity study. Transport failures are missing, returned invalid outputs are retained. Run smoke first; one writer per study. See [protocol](docs/bonsai_research_protocol.md).
