@@ -49,6 +49,12 @@ Use the prebuilt PrismML CUDA runtime and the PTQ1_0 model to measure pp512/pp20
 
 Separate speed study: PTQ1_0/PQ2_0 MTP checkpoints, plain vs draft lengths 3/5, CUDA prefill optimization, parallel 1/4/8 and paired original/compact CommerceGuard evidence. Targets 100 tok/s on L4 and 200 on A100 are measured separately for single-stream decode and aggregate output throughput. Draft acceptance and real valid decisions/s are reported. The previous benchmark remains unchanged.
 
+## L4 final tuning and live SVG generation
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vtavakkoli/CommerceGuard-AI/blob/main/notebooks/PrismML_Bonsai25_27B_L4_Final_Colab.ipynb)
+
+Focused PTQ1_0-MTP-only tuning (draft 1–3, probability 0.1–0.5), P4/P8/P16 trials, matched research pilot, and a final live model-generated Vienna SVG drawing. The notebook validates static SVG and rasterizes to PNG for safe preview, saves original model output and measures drawing token throughput. Historical L4 aggregate result: 147.67 tok/s; new performance remains to be measured.
+
 ## Docker-first quick start
 
 Install Docker with Compose v2 (Docker Desktop on Windows/macOS). From the repository root run **one command**:
